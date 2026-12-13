@@ -1,65 +1,53 @@
-# RESQAI - AI-Powered Emergency Response & Resource Optimization System
+# ResQAI
 
-RESQAI is an intelligent emergency response command-center designed to predict the impact of emergency incidents and optimally allocate limited rescue resources in real-time. It acts as an advanced dispatch assistant, merging Machine Learning (ML) predictions with Operations Research (OR) mathematical optimization.
+ResQAI is an educational emergency-response simulator. It combines a model trained on synthetic incidents with a constrained allocation solver so users can explore how limited response resources might be assigned across simulated incidents.
 
-## Key Features
-1. **Predictive Impact Analytics (Machine Learning)**: Predicts an "Impact Score" and estimates casualties for incidents based on type, weather, occupancy, time of day, and severity using a Random Forest model.
-2. **Global Resource Optimization (Operations Research)**: Uses Linear Programming (PuLP) to optimally allocate ambulances, fire engines, rescue teams, and hospital beds across *multiple simultaneous incidents*, prioritizing based on predicted severity and minimizing response shortfall.
-3. **Command Center Dashboard**: A real-time, highly interactive frontend built with React, Vite, and Tailwind CSS. Supports toggling between Single-Incident simulation and Multi-Incident AI Dispatch modes.
-4. **Flask REST API**: The robust backend powering the application, linking the heavy-lifting optimization and ML models directly to the sleek frontend.
+[Open the hosted frontend](https://resqai-jagrat.vercel.app/)
 
-## Team
-**The Optimizers 2026** (2 Members)
+## How it works
 
-## Architecture Overview
-- **Frontend**: React 18 + Vite + TypeScript + Tailwind CSS + Recharts
-- **Backend API**: Python + Flask
-- **Data & ML**: Scikit-Learn (Random Forest Regressor), Pandas, NumPy
-- **Optimization Engine**: PuLP (Linear Programming Solver)
+```mermaid
+flowchart LR
+    A["React simulator"] --> B["Local Flask API"]
+    B --> C["Random forest impact estimate"]
+    C --> D["Resource demand estimate"]
+    D --> E["PuLP allocation solver"]
+    E --> A
+    A --> F["Browser fallback when API is unavailable"]
+```
 
-For a detailed technical deep-dive into the architecture, ML model, and mathematical optimization constraints, please see our [Executive Summary](documentation/app_summary.md).
+- [`src/`](src/) contains the landing page and simulator, charts, request handling and browser fallback. It uses React, TypeScript, Vite, Tailwind CSS and Recharts.
+- [`backend/app.py`](backend/app.py) provides Flask routes for status, model information, impact prediction and single- or multi-incident simulation.
+- [`backend/ml/`](backend/ml/) contains the scikit-learn training code, serialized pipeline and evaluation metadata. The training code uses a held-out split of the synthetic input data.
+- [`backend/optimization/`](backend/optimization/) estimates resource demand and uses PuLP to prioritize allocations under resource constraints.
 
-## Getting Started
+## Run locally
 
-### 1. Backend Setup (Flask & ML)
-1. Ensure you have Python 3.10+ installed.
-2. Navigate to the `backend` directory:
-   ```bash
-   cd backend
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **(Optional)** Retrain the ML model (generates synthetic data and trains the Random Forest model):
-   ```bash
-   python ml/train_model.py
-   ```
-5. Start the Flask server:
-   ```bash
-   python app.py
-   ```
-   *The backend will run on `http://127.0.0.1:5000`.*
+Use Node.js 18 or later, npm and a Python 3.10+ environment compatible with the backend dependencies. In one terminal, start the Flask backend.
 
-### 2. Frontend Setup (React & Vite)
-1. Ensure you have Node.js 18+ installed.
-2. Navigate to the root directory (or frontend root).
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-   *The frontend will run on `http://localhost:5173`.*
+```bash
+cd backend
+python -m pip install -r requirements.txt
+python app.py
+```
 
-## Documentation
-- [Executive Summary & Technical Architecture](documentation/app_summary.md)
-- [Project Brief](documentation/project_brief.md)
-- [Development Roadmap](documentation/roadmap.md)
-- [Presentation Script](documentation/presentation_script.md)
+Leave it listening at `http://127.0.0.1:5000`. In a second terminal at the repository root, start the frontend.
 
-## License
-MIT License
+```bash
+npm ci
+npm run dev
+```
 
+Open the Vite address and choose **Simulator**. The frontend calls the loopback API from [`simulationApi.ts`](src/api/simulationApi.ts). If you need to regenerate the model, run `python ml/train_model.py` from `backend/`. To run the existing backend tests from that directory, install pytest with `python -m pip install pytest` and run `python -m pytest tests`.
+
+## Status and limitations
+
+ResQAI is an alpha-stage simulation. The hosted frontend is reachable and can show browser-generated results when the loopback API is unavailable. The model's measurements describe held-out synthetic data. Keep the Flask development server local, and use this project for exploration only. Useful next steps include labelling fallback results in the UI, pinning Python dependencies and wiring a configurable API endpoint for hosted evaluation.
+
+See the [technical summary](documentation/app_summary.md) and [roadmap](documentation/roadmap.md) for project background.
+
+## Attribution and license
+
+The Optimizers 2026 project. The repository history credits [Jagrat Ahuja](https://github.com/jagratahuja) for integrating the backend and multi-incident flow and [`Matahari13`](https://github.com/Matahari13) for alpha release and deployment work.
+
+MIT License, as declared in the project documentation.
